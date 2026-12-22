@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base titulo="Buscar" noindex>
+  <div class="caja zona">
+    <h1>Buscar</h1>
+    <form><label for="q">¿Qué quieres comprar?</label><input id="q" name="q" type="search" autocomplete="off" /></form>
+    <p id="estado" role="status"></p>
+    <ul id="resultados"></ul>
+    <noscript>El buscador necesita JavaScript. Puedes entrar por las secciones de arriba.</noscript>
+  </div>
+</Base>
+<script>
+  import { ruta } from '../lib/ruta';
+  type Ficha = { titulo: string; entradilla: string; url: string; seccion: string; texto: string };
+  const campo = document.querySelector<HTMLInputElement>('#q')!;
+  const estado = document.querySelector('#estado')!;
+  const lista = document.querySelector('#resultados')!;
+  const limpiar = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  let fichas: (Ficha & { claves: string })[] = [];
+
+  function buscar() {
+    const palabras = limpiar(campo.value).split(/\s+/).filter(Boolean);
+    lista.replaceChildren();
+    if (!palabras.length) { estado.textContent = ''; return; }
+    const hallados = fichas
+      .filter((f) => palabras.every((p) => f.claves.includes(p)))
+      .sort((a, b) => Number(limpiar(b.titulo).includes(palabras[0])) - Number(limpiar(a.titulo).includes(palabras[0])));
+    estado.textContent = hallados.length
+      ? `${hallados.length} ${hallados.length === 1 ? 'resultado' : 'resultados'}`
+      : 'No hay nada con esas palabras. Prueba con otras más generales.';
+    for (const f of hallados) {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = f.url; a.textContent = f.titulo;
+      const p = document.createElement('p');
+      p.textContent = f.entradilla;
+      li.append(a, p); lista.append(li);
+    }
+  }
+  campo.value = new URLSearchParams(location.search).get('q') ?? '';
+  try {
+    const r = await fetch(ruta('/buscar.json'));
+    if (!r.ok) throw new Error(String(r.status));
+    fichas = (await r.json()).map((f: Ficha) => ({ ...f, claves: limpiar(`${f.titulo} ${f.entradilla} ${f.seccion} ${f.texto}`) }));
+    buscar();
+    campo.addEventListener('input', buscar);
+  } catch {
+    estado.textContent = 'El buscador no ha cargado. Recarga la página para intentarlo otra vez.';
+  }
+</script>
+<style>
+  .zona { padding-top: 2.5rem; display: grid; gap: 1.25rem; min-height: 50vh; align-content: start; }
+  h1 { font-size: clamp(2.5rem, 6vw, 4rem); }
+  form { display: grid; gap: .4rem; }
+  label { font-weight: 700; }
+  input { font: inherit; font-size: 1.35rem; padding: .8rem 1rem; border: 3px solid var(--tinta); border-radius: 0; width: 100%; max-width: 40rem; background: var(--papel); }
+  ul { list-style: none; padding: 0; margin: 0; max-width: 46rem; }
+  ul :global(li) { padding: 1rem 0; border-top: 1px solid var(--linea); }
+  ul :global(a) { font: 800 1.5rem/1.1 var(--titular); font-stretch: 78%; }
+  ul :global(p) { margin-top: .4rem; }
+</style>

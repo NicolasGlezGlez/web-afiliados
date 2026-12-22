@@ -1,0 +1,90 @@
+---
+import { ruta } from '../lib/ruta';
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Portada from '../components/Portada.astro';
+import Producto from '../components/Producto.astro';
+import Tarjeta from '../components/Tarjeta.astro';
+import { enlaceCompra, fechaLarga, listarPosts } from '../lib/posts';
+import { secciones, sitio } from '../sitio';
+
+export async function getStaticPaths() {
+  const posts = await listarPosts();
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      otros: [...posts.filter((p) => p.id !== post.id)]
+        .sort((a, b) => Number(b.data.seccion === post.data.seccion) - Number(a.data.seccion === post.data.seccion))
+        .slice(0, 3),
+    },
+  }));
+}
+const { post, otros } = Astro.props;
+const d = post.data;
+const s = secciones[d.seccion];
+const { Content } = await render(post);
+const hayAfiliado = d.productos.some((p) => enlaceCompra(p));
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'Article', headline: d.titulo, description: d.entradilla,
+  datePublished: d.fecha.toISOString(), dateModified: (d.actualizado ?? d.fecha).toISOString(),
+  author: { '@type': d.autor === 'Redacción' ? 'Organization' : 'Person', name: d.autor === 'Redacción' ? sitio.nombre : d.autor },
+};
+---
+<Base titulo={d.titulo} descripcion={d.entradilla} tipo="article">
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(jsonld).replace(/</g, '\\u003c')} />
+  <article>
+    <header class="cab" style={`--c:${s.color};--t:${s.tinta}`}>
+      <div class="caja rej">
+        <div class="tit">
+          <a class="sec" href={ruta(`/seccion/${d.seccion}/`)}>{s.nombre}</a>
+          <h1>{d.titulo}</h1>
+          <p>{d.entradilla}</p>
+        </div>
+        <Portada post={post} prioridad />
+      </div>
+    </header>
+    <div class="caja cuerpo">
+      <p class="meta">
+        {d.autor}, <time datetime={d.fecha.toISOString().slice(0, 10)}>{fechaLarga(d.fecha)}</time>{d.actualizado && `. Actualizado el ${fechaLarga(d.actualizado)}`}
+      </p>
+      {d.muestra && <p class="nota"><strong>Post de muestra.</strong> Los productos son inventados para enseñar el formato. No saldrá en la web publicada.</p>}
+      {hayAfiliado && <p class="nota">Este post tiene enlaces de afiliado: si compras a través de ellos podemos llevarnos una comisión, sin coste extra para ti. <a href={ruta("/como-ganamos-dinero/")}>Cómo funciona</a></p>}
+      {d.productos.length > 1 && (
+        <div class="resumen">
+          <h2>En resumen</h2>
+          <ul>{d.productos.map((p, i) => <li><span>{p.para}</span><a href={`#producto-${i + 1}`}>{p.nombre}</a></li>)}</ul>
+        </div>
+      )}
+      <div class="prosa"><Content /></div>
+      {d.productos.length > 0 && <div class="productos">{d.productos.map((p, i) => <Producto producto={p} id={`producto-${i + 1}`} />)}</div>}
+      {d.fuentes.length > 0 && (
+        <aside class="fuentes"><h2>Fuentes</h2><ul>{d.fuentes.map((f) => <li><a href={f.url} rel="noopener">{f.titulo}</a></li>)}</ul></aside>
+      )}
+    </div>
+  </article>
+  {otros.length > 0 && (
+    <section class="caja otros">
+      <h2 class="titulo-bloque">Sigue leyendo</h2>
+      <div class="rejilla">{otros.map((p) => <Tarjeta post={p} />)}</div>
+    </section>
+  )}
+</Base>
+<style>
+  .cab { background: var(--c); color: var(--t); }
+  .rej { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 2rem; align-items: center; padding-block: clamp(1.5rem, 4vw, 3rem); }
+  .tit { display: grid; gap: 1rem; justify-items: start; }
+  .sec { font-weight: 700; text-underline-offset: 4px; }
+  h1 { font-size: clamp(2.3rem, 5vw, 4.25rem); font-weight: 900; line-height: .98; }
+  .tit p { font-size: 1.25rem; line-height: 1.45; max-width: 52ch; }
+  .cuerpo { max-width: calc(68ch + 2 * var(--margen)); padding-top: 2rem; display: grid; gap: 1.75rem; }
+  .cuerpo > * { min-width: 0; }
+  .nota { background: var(--papel-2); padding: 1rem 1.2rem; }
+  .resumen h2, .fuentes h2 { font-size: 1.6rem; }
+  .resumen ul { list-style: none; padding: 0; margin: .75rem 0 0; border-top: 3px solid var(--tinta); }
+  .resumen li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem 1.5rem; padding: .7rem 0; border-bottom: 1px solid var(--linea); }
+  .resumen a { font-weight: 700; }
+  .otros { padding-top: 4rem; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 2.5rem 2rem; margin-top: 1.5rem; }
+  @media (max-width: 48rem) { .rej { grid-template-columns: 1fr; } .rej :global(.portada) { display: none; } }
+</style>

@@ -1,0 +1,22 @@
+---
+import { ruta } from '../lib/ruta';
+import Portada from './Portada.astro';
+import { fechaLarga, type Post } from '../lib/posts';
+import { secciones } from '../sitio';
+interface Props { post: Post }
+const { post } = Astro.props;
+const d = post.data;
+---
+<article class="tarjeta">
+  <Portada post={post} />
+  <h3><a href={ruta(`/${post.id}/`)}>{d.titulo}</a></h3>
+  <p>{d.entradilla}</p>
+  <p class="meta">{secciones[d.seccion].nombre}, <time datetime={d.fecha.toISOString().slice(0, 10)}>{fechaLarga(d.fecha)}</time></p>
+</article>
+<style>
+  .tarjeta { position: relative; display: grid; gap: .7rem; align-content: start; }
+  h3 { font-size: 1.6rem; margin-top: .2rem; }
+  h3 a { text-decoration: none; }
+  h3 a::after { content: ''; position: absolute; inset: 0; }
+  .tarjeta:hover h3 a { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+</style>

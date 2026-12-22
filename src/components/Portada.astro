@@ -1,0 +1,26 @@
+---
+// Ilustración de cada post cuando no hay foto: depende de la sección, así no hacen falta imágenes ajenas.
+import { Image } from 'astro:assets';
+import { secciones } from '../sitio';
+import type { Post } from '../lib/posts';
+interface Props { post: Post; prioridad?: boolean }
+const { post, prioridad = false } = Astro.props;
+const { seccion, imagen, imagenAlt } = post.data;
+const s = secciones[seccion];
+---
+<div class="portada" style={`--c:${s.color};--t:${s.tinta}`}>
+  {imagen ? (
+    <Image src={imagen} alt={imagenAlt} widths={[400, 800, 1200]} sizes="(max-width: 50rem) 100vw, 50vw" loading={prioridad ? 'eager' : 'lazy'} />
+  ) : (
+    <svg viewBox="0 0 320 200" aria-hidden="true" preserveAspectRatio={seccion === "comparativas" ? "xMidYMid slice" : "xMidYMid meet"}>
+      {seccion === 'guias' && (<g fill="var(--t)"><path d="M40 40h240v24H40z"/><path d="M40 76h176v24H40z" opacity=".75"/><path d="M40 112h124v24H40z" opacity=".5"/><path d="M40 148h72v24H40z" opacity=".3"/></g>)}
+      {seccion === 'comparativas' && (<g><path d="M160 0h160v200H160z" fill="var(--t)"/><circle cx="160" cy="100" r="58" fill="var(--c)"/><path d="M160 42a58 58 0 0 0 0 116z" fill="var(--t)"/></g>)}
+      {seccion === 'analisis' && (<g fill="none" stroke="var(--t)"><circle cx="160" cy="100" r="66" stroke-width="22"/><circle cx="160" cy="100" r="22" fill="var(--t)" stroke="none"/></g>)}
+      {seccion === 'consejos' && (<path d="M88 104l48 46 98-104" fill="none" stroke="var(--t)" stroke-width="30"/>)}
+    </svg>
+  )}
+</div>
+<style>
+  .portada { background: var(--c); aspect-ratio: 16 / 10; overflow: hidden; }
+  .portada svg, .portada :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+</style>

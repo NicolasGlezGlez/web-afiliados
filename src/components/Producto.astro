@@ -1,0 +1,30 @@
+---
+import { enlaceCompra } from '../lib/posts';
+const { producto: p, id } = Astro.props;
+const enlace = enlaceCompra(p);
+---
+<section class="producto" id={id}>
+  <header>
+    <h3>{p.nombre}</h3>
+    <p class="para">{p.para}</p>
+  </header>
+  <p>{p.resumen}</p>
+  <div class="listas">
+    {p.pros.length > 0 && <div><h4>A favor</h4><ul>{p.pros.map((x: string) => <li>{x}</li>)}</ul></div>}
+    {p.contras.length > 0 && <div><h4>En contra</h4><ul>{p.contras.map((x: string) => <li>{x}</li>)}</ul></div>}
+  </div>
+  {enlace
+    ? <a class="boton" href={enlace} rel="sponsored nofollow noopener" target="_blank">{p.asin ? 'Ver precio en Amazon' : 'Ver precio en la tienda'}</a>
+    : <span class="boton pendiente">Enlace pendiente</span>}
+</section>
+<style>
+  .producto { border-top: 4px solid var(--tinta); padding-block: 1.5rem 2rem; display: grid; gap: 1rem; justify-items: start; scroll-margin-top: 1rem; }
+  h3 { font-size: 1.9rem; }
+  .para { font-weight: 700; margin-top: .3rem; }
+  .listas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem 2rem; width: 100%; }
+  h4 { margin: 0 0 .3rem; font-size: 1.0625rem; }
+  ul { margin: 0; padding-left: 1.2rem; }
+  .boton { background: var(--tinta); color: var(--papel); font-weight: 700; text-decoration: none; padding: .8rem 1.3rem; }
+  a.boton:hover { background: #1d55e8; }
+  .pendiente { background: var(--papel-2); color: var(--tinta-2); }
+</style>

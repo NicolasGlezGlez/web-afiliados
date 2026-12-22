@@ -1,0 +1,86 @@
+---
+import { ruta } from '../lib/ruta';
+import '@fontsource-variable/archivo/standard.css';
+import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+import '../styles/global.css';
+import { sitio, secciones } from '../sitio';
+interface Props { titulo?: string; descripcion?: string; tipo?: string; noindex?: boolean }
+const { titulo, descripcion = sitio.descripcion, tipo = 'website', noindex = false } = Astro.props;
+const tituloFinal = titulo ? `${titulo} | ${sitio.nombre}` : `${sitio.nombre}. ${sitio.lema}`;
+const canonica = new URL(Astro.url.pathname, Astro.site);
+const actual = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloFinal}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={canonica} />
+    {(noindex || !sitio.publicada) && <meta name="robots" content="noindex" />}
+    <meta property="og:title" content={titulo ?? sitio.nombre} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:type" content={tipo} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:locale" content="es_ES" />
+    <link rel="icon" href={ruta("/favicon.svg")} type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={sitio.nombre} href={ruta("/rss.xml")} />
+    <link rel="sitemap" href={ruta("/sitemap-index.xml")} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    {!sitio.publicada && <p class="aviso">Borrador de la web. El nombre, los colores y los textos son provisionales.</p>}
+    <header class="cabecera">
+      <div class="caja fila">
+        <a class="marca" href={ruta("/")}>{sitio.nombre}</a>
+        <nav aria-label="Secciones">
+          {Object.entries(secciones).map(([clave, s]) => (
+            <a href={ruta(`/seccion/${clave}/`)} style={`--c:${s.color}`} aria-current={actual.startsWith(ruta(`/seccion/${clave}`)) ? 'page' : undefined}>{s.nombre}</a>
+          ))}
+        </nav>
+        <form action={ruta("/buscar/")} role="search">
+          <label class="oculto" for="q-cabecera">Buscar</label>
+          <input id="q-cabecera" name="q" type="search" placeholder="Buscar" />
+        </form>
+      </div>
+    </header>
+    <main id="contenido"><slot /></main>
+    <footer class="pie">
+      <div class="caja">
+        <p class="lema">{sitio.lema}</p>
+        <p>Algunos enlaces son de afiliado: si compras a través de ellos podemos llevarnos una comisión, sin coste extra para ti. {sitio.amazonTag && sitio.avisoAmazon}</p>
+        <nav aria-label="Información">
+          <a href={ruta("/como-ganamos-dinero/")}>Cómo ganamos dinero</a>
+          <a href={ruta("/aviso-legal/")}>Aviso legal</a>
+          <a href={ruta("/privacidad/")}>Privacidad y cookies</a>
+          <a href={ruta("/rss.xml")}>RSS</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
+<style>
+  .aviso { background: var(--papel-2); text-align: center; padding: .5rem 1rem; font-size: .9375rem; }
+  .cabecera { border-bottom: 4px solid var(--tinta); }
+  .fila { display: flex; align-items: center; gap: .75rem 2rem; flex-wrap: wrap; padding-block: 1rem; }
+  .marca { font: 900 2rem/1 var(--titular); font-stretch: 125%; letter-spacing: -.045em; text-decoration: none; }
+  .cabecera nav { display: flex; flex-wrap: wrap; gap: .25rem 1.4rem; margin-right: auto; }
+  .cabecera nav a { text-decoration: none; font-weight: 600; padding: .4rem 0; border-bottom: 5px solid var(--c); transition: border-color .18s; }
+  .cabecera nav a:hover, .cabecera nav a[aria-current] { border-color: var(--tinta); }
+  input { font: inherit; border: 2px solid var(--tinta); border-radius: 0; background: var(--papel); padding: .4rem .7rem; width: 11rem; }
+  .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .pie { background: var(--tinta); color: #f4f4f0; margin-top: 5rem; padding-block: 3rem; }
+  .pie .caja { display: grid; gap: 1.25rem; }
+  .pie p { max-width: 65ch; }
+  .lema { font: 800 clamp(1.8rem, 4vw, 3rem)/1.05 var(--titular); font-stretch: 78%; }
+  .pie nav { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+  @media (max-width: 48rem) {
+    .fila { justify-content: space-between; }
+    .marca { font-size: 1.5rem; }
+    .cabecera nav { order: 3; width: 100%; justify-content: space-between; gap: .5rem; }
+    .cabecera nav a { font-size: 1rem; }
+    input { width: 8.5rem; }
+  }
+</style>

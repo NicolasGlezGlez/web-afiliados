@@ -1,0 +1,74 @@
+---
+import { ruta } from '../lib/ruta';
+import Base from '../layouts/Base.astro';
+import Portada from '../components/Portada.astro';
+import Tarjeta from '../components/Tarjeta.astro';
+import { fechaLarga, listarPosts } from '../lib/posts';
+import { secciones } from '../sitio';
+const posts = await listarPosts();
+const [principal, ...resto] = posts;
+const ultimos = resto.slice(0, 4);
+const mas = resto.slice(4, 16);
+const s = principal && secciones[principal.data.seccion];
+---
+<Base>
+  {principal ? (
+    <div class="caja arriba">
+      <article class="principal" style={`--c:${s.color};--t:${s.tinta}`}>
+        <Portada post={principal} prioridad />
+        <div class="texto">
+          <h1><a href={ruta(`/${principal.id}/`)}>{principal.data.titulo}</a></h1>
+          <p>{principal.data.entradilla}</p>
+        </div>
+      </article>
+      <section class="ultimo" aria-labelledby="lo-ultimo">
+        <h2 id="lo-ultimo" class="titulo-bloque">Lo último</h2>
+        <ol>
+          {ultimos.map((p) => (
+            <li style={`--c:${secciones[p.data.seccion].color}`}>
+              <h3><a href={ruta(`/${p.id}/`)}>{p.data.titulo}</a></h3>
+              <p class="meta">{secciones[p.data.seccion].nombre}, <time datetime={p.data.fecha.toISOString().slice(0, 10)}>{fechaLarga(p.data.fecha)}</time></p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  ) : <div class="caja arriba"><h1>Todavía no hay nada publicado</h1></div>}
+
+  <nav class="caja secciones" aria-label="Explorar por sección">
+    {Object.entries(secciones).map(([clave, x]) => (
+      <a href={ruta(`/seccion/${clave}/`)} style={`--c:${x.color};--t:${x.tinta}`}>
+        <strong>{x.nombre}</strong><span>{x.texto}</span>
+      </a>
+    ))}
+  </nav>
+
+  {mas.length > 0 && (
+    <section class="caja mas">
+      <h2 class="titulo-bloque">Más para leer</h2>
+      <div class="rejilla">{mas.map((p) => <Tarjeta post={p} />)}</div>
+    </section>
+  )}
+</Base>
+<style>
+  .arriba { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 2.5rem; padding-block: 2rem 3.5rem; }
+  .principal { position: relative; background: var(--c); color: var(--t); display: flex; flex-direction: column; }
+  .principal :global(.portada) { aspect-ratio: 16 / 5.5; }
+  .texto { padding: clamp(1.25rem, 3vw, 2.25rem); display: grid; gap: 1rem; margin-top: auto; }
+  .texto p { font-size: 1.1875rem; max-width: 55ch; }
+  h1 { font-size: clamp(2.5rem, 4.6vw, 4rem); line-height: .96; font-weight: 900; }
+  h1 a, .ultimo a { text-decoration: none; }
+  h1 a::after { content: ''; position: absolute; inset: 0; }
+  .principal:hover h1 a, .ultimo a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+  .ultimo ol { list-style: none; margin: 1rem 0 0; padding: 0; }
+  .ultimo li { border-left: 10px solid var(--c); padding: .2rem 0 .2rem 1rem; margin-top: 1.5rem; }
+  .ultimo h3 { font-size: 1.5rem; margin-bottom: .4rem; }
+  .secciones { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .secciones a { background: var(--c); color: var(--t); text-decoration: none; padding: 1.5rem; display: grid; gap: .5rem; align-content: space-between; min-height: 11rem; transition: padding .2s; }
+  .secciones a:hover { padding-left: 2.1rem; }
+  .secciones strong { font: 900 1.75rem/1 var(--titular); font-stretch: 78%; }
+  .mas { padding-top: 4rem; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 2.5rem 2rem; margin-top: 1.5rem; }
+  @media (max-width: 60rem) { .arriba { grid-template-columns: 1fr; } .secciones { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 30rem) { .secciones a { padding: 1rem; } .secciones strong { font-size: 1.4rem; } .secciones span { font-size: .9375rem; line-height: 1.4; } }
+</style>

@@ -1,0 +1,7 @@
+---
+import { ruta } from '../lib/ruta';
+import Base from '../layouts/Base.astro';
+---
+<Base titulo="Página no encontrada" noindex>
+  <div class="caja prosa" style="padding-top:3rem"><h1 style="font-size:3.5rem">Esta página no existe</h1><p>Puede que el enlace esté mal o que hayamos quitado el post. <a href={ruta("/buscar/")}>Búscalo</a> o vuelve a la <a href={ruta("/")}>portada</a>.</p></div>
+</Base>

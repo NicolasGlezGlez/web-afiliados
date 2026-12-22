@@ -1,0 +1,15 @@
+---
+import Texto from '../layouts/Texto.astro';
+import { sitio } from '../sitio';
+---
+<Texto titulo="Privacidad y cookies">
+  <p>Esta web no usa cookies propias, no tiene registro ni formularios y no te pide datos. El buscador funciona dentro de tu navegador.</p>
+  <h2>Responsable</h2>
+  <p>{sitio.titular || <mark>Titular pendiente</mark>}, {sitio.email || <mark>correo pendiente</mark>}.</p>
+  <h2>Alojamiento</h2>
+  <p>El proveedor que aloja la web puede tratar datos técnicos, como tu dirección IP, para servir las páginas y protegerlas. Proveedor: GitHub Pages (GitHub, Inc.).</p>
+  <h2>Al salir a una tienda</h2>
+  <p>Cuando pulsas un enlace a una tienda, esa tienda puede usar cookies para saber que llegaste desde aquí. Se aplica su política de privacidad.</p>
+  <h2>Tus derechos</h2>
+  <p>Puedes pedir acceso, rectificación, supresión, oposición, limitación o portabilidad de tus datos escribiendo al correo de arriba. También puedes reclamar ante la <a href="https://www.aepd.es" rel="noopener">Agencia Española de Protección de Datos</a>.</p>
+</Texto>

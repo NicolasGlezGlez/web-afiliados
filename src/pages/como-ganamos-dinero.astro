@@ -1,0 +1,14 @@
+---
+import Texto from '../layouts/Texto.astro';
+import { sitio } from '../sitio';
+---
+<Texto titulo="Cómo ganamos dinero">
+  <p>Algunos enlaces de esta web son de afiliado. Si pulsas uno y compras, la tienda puede pagarnos una comisión. Tú pagas lo mismo que si entraras por tu cuenta.</p>
+  <h2>Qué significa para ti</h2>
+  <ul>
+    <li>Avisamos al principio de cada post que lleva enlaces de afiliado.</li>
+    <li>No ponemos precios fijos en los textos, porque cambian. El bueno es el que veas en la tienda.</li>
+    <li>La compra, el envío y la devolución los gestiona la tienda, no nosotros.</li>
+  </ul>
+  {sitio.amazonTag && <><h2>Amazon</h2><p>{sitio.avisoAmazon}</p></>}
+</Texto>

@@ -1,0 +1,27 @@
+---
+import { ruta } from '../../lib/ruta';
+import Base from '../../layouts/Base.astro';
+import Tarjeta from '../../components/Tarjeta.astro';
+import { listarPosts } from '../../lib/posts';
+import { secciones, type Seccion } from '../../sitio';
+export function getStaticPaths() {
+  return Object.keys(secciones).map((seccion) => ({ params: { seccion } }));
+}
+const clave = Astro.params.seccion as Seccion;
+const s = secciones[clave];
+const posts = (await listarPosts()).filter((p) => p.data.seccion === clave);
+---
+<Base titulo={s.nombre} descripcion={s.texto}>
+  <header style={`background:${s.color};color:${s.tinta}`}>
+    <div class="caja cab"><h1>{s.nombre}</h1><p>{s.texto}</p></div>
+  </header>
+  <div class="caja rejilla">
+    {posts.length ? posts.map((p) => <Tarjeta post={p} />) : <p>Todavía no hay posts en esta sección. <a href={ruta("/")}>Volver a la portada</a></p>}
+  </div>
+</Base>
+<style>
+  .cab { padding-block: clamp(2rem, 6vw, 4rem); display: grid; gap: .75rem; }
+  h1 { font-size: clamp(3rem, 9vw, 7rem); font-weight: 900; line-height: .9; }
+  .cab p { font-size: 1.25rem; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 2.5rem 2rem; padding-top: 2.5rem; }
+</style>

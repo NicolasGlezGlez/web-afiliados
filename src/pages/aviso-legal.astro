@@ -1,0 +1,16 @@
+---
+import { ruta } from '../lib/ruta';
+import Texto from '../layouts/Texto.astro';
+import { sitio } from '../sitio';
+const datos = [['Titular', sitio.titular], ['NIF', sitio.nif], ['Domicilio', sitio.domicilio], ['Correo', sitio.email]];
+---
+<Texto titulo="Aviso legal">
+  <h2>Quién está detrás</h2>
+  <ul>{datos.map(([k, v]) => <li>{k}: {v || <mark>pendiente</mark>}</li>)}</ul>
+  <h2>Contenido</h2>
+  <p>Los textos son informativos. Las características de los productos pueden cambiar, así que compruébalas en la tienda antes de comprar.</p>
+  <h2>Enlaces a tiendas</h2>
+  <p>Enlazamos a tiendas de terceros. La venta es entre la tienda y tú, con sus propias condiciones. <a href={ruta("/como-ganamos-dinero/")}>Así ganamos dinero con esos enlaces</a>.</p>
+  <h2>Marcas y derechos</h2>
+  <p>Los textos y el diseño de esta web son de su titular. Las marcas que se mencionan pertenecen a sus dueños.</p>
+</Texto>
